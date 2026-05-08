@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গ্যালাক্সি মার্ট BD</title>
+
+<!-- Fonts (preconnect আগে — page load দ্রুত হয়) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Shared + Page CSS (আলাদা ফাইল, index.html এ inline নেই) -->
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="index.css">
+
+<!-- Supabase SDK (defer — HTML parse শেষে লোড হবে) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+
+<!-- Shared Config + Page JS (defer — সব HTML ready হওয়ার পর চলবে) -->
+<script src="supabase-config.js" defer></script>
+<script src="index.js" defer></script>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div class="loader-logo"><i class="fa-solid fa-store"></i></div>
+  <div class="loader-text bn">গ্যালাক্সি মার্ট BD লোড হচ্ছে...</div>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+</div>
+
+<!-- SOCIAL BAR -->
+<div class="social-bar">
+  <span class="bn"><i class="fa-solid fa-truck-fast" style="margin-right:6px"></i>সারা বাংলাদেশে ডেলিভারি · ক্যাশ অন ডেলিভারি · বিশ্বস্ত অনলাইন শপ</span>
+  <div class="social-links">
+    <span class="bn" style="font-size:.7rem;color:rgba(255,255,255,.7);margin-right:6px">ফলো করুন:</span>
+    <a href="https://facebook.com/bookgalaxybd" target="_blank" class="slink"><i class="fa-brands fa-facebook-f"></i></a>
+    <a href="https://instagram.com/bookgalaxybd" target="_blank" class="slink"><i class="fa-brands fa-instagram"></i></a>
+    <a href="https://tiktok.com/@bookgalaxybd" target="_blank" class="slink"><i class="fa-brands fa-tiktok"></i></a>
+    <a href="#" class="slink"><i class="fa-brands fa-youtube"></i></a>
+    <a href="#" class="slink"><i class="fa-brands fa-whatsapp"></i></a>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader">
+  <div class="header-top">
+    <a class="logo" href="#"><div class="logo-icon"><i class="fa-solid fa-store"></i></div><div class="logo-text">গ্যালাক্সি মার্ট BD<small>আপনার বিশ্বস্ত অনলাইন শপ</small></div></a>
+    <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchInput" placeholder="পণ্য খুঁজুন..." oninput="filterProducts()"><button class="search-btn bn">খুঁজুন</button></div>
+    <div class="hactions">
+      <button class="hbtn" onclick="openTrack()"><i class="fa-solid fa-location-dot"></i><span>ট্র্যাক</span></button>
+      <button class="hbtn" id="adminBtn" onclick="openAdmin()" style="display:none"><i class="fa-solid fa-chart-line"></i><span>অ্যাডমিন</span></button>
+      <button class="hbtn" onclick="openCart()"><i class="fa-solid fa-cart-shopping"></i><span>কার্ট</span><span class="hbadge" id="cartBadge">0</span></button>
+      <button class="auth-btn" id="authBtn" onclick="openAuth()"><i class="fa-brands fa-google" style="color:#EA4335"></i><span class="bn" id="authBtnText">লগইন</span></button>
+    </div>
+  </div>
+  <div class="nav-cats">
+    <button class="ncat active" onclick="filterCat('সব',this)"><i class="fa-solid fa-border-all"></i> সব পণ্য</button>
+    <button class="ncat" onclick="filterCat('বই',this)"><i class="fa-solid fa-book"></i> বই</button>
+    <button class="ncat" onclick="filterCat('ইলেকট্রনিক্স',this)"><i class="fa-solid fa-mobile-screen"></i> ইলেকট্রনিক্স</button>
+    <button class="ncat" onclick="filterCat('ফ্যাশন',this)"><i class="fa-solid fa-shirt"></i> ফ্যাশন</button>
+    <button class="ncat" onclick="filterCat('হোম',this)"><i class="fa-solid fa-house"></i> হোম & কিচেন</button>
+    <button class="ncat" onclick="filterCat('বিউটি',this)"><i class="fa-solid fa-spa"></i> বিউটি</button>
+    <button class="ncat" onclick="filterCat('স্টেশনারি',this)"><i class="fa-solid fa-pen-ruler"></i> স্টেশনারি</button>
+    <button class="ncat" onclick="filterCat('শিশু',this)"><i class="fa-solid fa-child"></i> শিশু পণ্য</button>
+    <button class="ncat" onclick="filterCat('স্পোর্টস',this)"><i class="fa-solid fa-dumbbell"></i> স্পোর্টস</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-badge"><span class="ldot"></span><span class="bn">নতুন পণ্য এসেছে — মে ২০২৬</span></div>
+    <h1>সেরা পণ্য, <em>সেরা দামে</em><br>এখনই কিনুন</h1>
+    <p>বই থেকে ইলেকট্রনিক্স, ফ্যাশন থেকে হোম ডেকোর — সব কিছু এক জায়গায়। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।</p>
+    <div class="hero-btns">
+      <button class="btn-primary bn"><i class="fa-solid fa-bag-shopping"></i> এখনই কিনুন</button>
+      <button class="btn-outline bn" onclick="openTrack()"><i class="fa-solid fa-location-dot"></i> অর্ডার ট্র্যাক</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="num">৫০০+</div><div class="lbl bn">পণ্য</div></div>
+      <div class="hstat"><div class="num">২০হা+</div><div class="lbl bn">কাস্টমার</div></div>
+      <div class="hstat"><div class="num">৪.৯★</div><div class="lbl bn">রেটিং</div></div>
+      <div class="hstat"><div class="num">COD</div><div class="lbl bn">পেমেন্ট</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="fhead"><h3 class="bn"><i class="fa-solid fa-sliders" style="color:var(--blue);margin-right:5px;font-size:.82rem"></i>ফিল্টার</h3><button class="clear-btn bn" onclick="clearFilters()">সব মুছুন</button></div>
+    <div class="fsec">
+      <div class="fsec-title bn">ক্যাটাগরি</div>
+      <button class="fchip active" onclick="filterCatSide('সব',this)"><i class="fa-solid fa-border-all"></i><span class="bn">সব পণ্য</span><span class="cnt" id="cnt-all">—</span></button>
+      <button class="fchip" onclick="filterCatSide('বই',this)"><i class="fa-solid fa-book"></i><span class="bn">বই</span><span class="cnt" id="cnt-book">—</span></button>
+      <button class="fchip" onclick="filterCatSide('ইলেকট্রনিক্স',this)"><i class="fa-solid fa-mobile-screen"></i><span class="bn">ইলেকট্রনিক্স</span><span class="cnt" id="cnt-elec">—</span></button>
+      <button class="fchip" onclick="filterCatSide('ফ্যাশন',this)"><i class="fa-solid fa-shirt"></i><span class="bn">ফ্যাশন</span><span class="cnt" id="cnt-fashion">—</span></button>
+      <button class="fchip" onclick="filterCatSide('হোম',this)"><i class="fa-solid fa-house"></i><span class="bn">হোম</span><span class="cnt" id="cnt-home">—</span></button>
+      <button class="fchip" onclick="filterCatSide('বিউটি',this)"><i class="fa-solid fa-spa"></i><span class="bn">বিউটি</span><span class="cnt" id="cnt-beauty">—</span></button>
+      <button class="fchip" onclick="filterCatSide('স্টেশনারি',this)"><i class="fa-solid fa-pen-ruler"></i><span class="bn">স্টেশনারি</span><span class="cnt" id="cnt-stat">—</span></button>
+      <button class="fchip" onclick="filterCatSide('শিশু',this)"><i class="fa-solid fa-child"></i><span class="bn">শিশু পণ্য</span><span class="cnt" id="cnt-kids">—</span></button>
+      <button class="fchip" onclick="filterCatSide('স্পোর্টস',this)"><i class="fa-solid fa-dumbbell"></i><span class="bn">স্পোর্টস</span><span class="cnt" id="cnt-sports">—</span></button>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title bn">দাম (৳)</div>
+      <div class="price-inputs">
+        <input class="price-inp" type="number" id="priceMin" placeholder="কম" oninput="filterProducts()">
+        <input class="price-inp" type="number" id="priceMax" placeholder="বেশি" oninput="filterProducts()">
+      </div>
+      <input class="rslider" type="range" min="0" max="50000" step="500" value="50000" oninput="updateSlider(this.value)">
+      <div style="font-family:'Hind Siliguri',sans-serif;font-size:.68rem;color:var(--text-light);text-align:right;margin-top:3px" id="sliderLbl">সর্বোচ্চ ৳৫০,০০০</div>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title bn">রেটিং</div>
+      <div class="star-row" onclick="filterRating(4,this)"><span class="gold-stars">★★★★</span><span class="bn" style="font-size:.72rem;color:var(--text-mid)"> ও বেশি</span></div>
+      <div class="star-row" onclick="filterRating(3,this)"><span class="gold-stars">★★★</span><span class="bn" style="font-size:.72rem;color:var(--text-mid)"> ও বেশি</span></div>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title bn">অন্যান্য</div>
+      <div class="trow" onclick="this.querySelector('.sw').classList.toggle('on')"><span class="bn">শুধু অফার</span><div class="sw"></div></div>
+      <div class="trow" onclick="this.querySelector('.sw').classList.toggle('on')"><span class="bn">স্টকে আছে</span><div class="sw"></div></div>
+    </div>
+  </aside>
+
+  <!-- PRODUCT AREA -->
+  <div class="product-area">
+    <div class="parea-header">
+      <h2 class="bn">সব পণ্য <span id="productCount">(০ টি পণ্য)</span></h2>
+      <select class="sort-sel bn" onchange="sortProducts(this.value)">
+        <option value="new">নতুন আগে</option>
+        <option value="low">কম দাম আগে</option>
+        <option value="high">বেশি দাম আগে</option>
+        <option value="rating">রেটিং অনুযায়ী</option>
+        <option value="discount">ছাড় অনুযায়ী</option>
+      </select>
+    </div>
+
+    <!-- FEATURED BANNER -->
+    <div class="feat">
+      <div>
+        <div class="feat-tag bn">🔥 সীমিত অফার</div>
+        <h3 class="bn">ইলেকট্রনিক্সে ৩০% পর্যন্ত ছাড়</h3>
+        <p class="bn">সেরা ব্র্যান্ডের পণ্যে বিশেষ মূল্যছাড়</p>
+        <button class="feat-btn bn" onclick="filterCat('ইলেকট্রনিক্স',document.querySelector('.ncat:nth-child(3)'))"><i class="fa-solid fa-bolt"></i> এখনই দেখুন</button>
+      </div>
+      <div class="feat-icons">
+        <div class="fibox">📱</div>
+        <div class="fibox">💻</div>
+        <div class="fibox">🎧</div>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="pgrid" id="productGrid">
+      <div class="empty-state" style="grid-column:1/-1">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p class="bn">পণ্য লোড হচ্ছে...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="overlay" id="productModal" onclick="if(event.target===this)closeModal('productModal')">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <h3 class="bn" id="modalTitle">পণ্যের বিবরণ</h3>
+      <button class="close-btn" onclick="closeModal('productModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img" id="modalImgArea">
+        <div id="modalIcon"></div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-cat bn" id="modalCat"></div>
+        <div class="modal-name bn" id="modalName"></div>
+        <div class="modal-brand" id="modalBrand"></div>
+        <div class="modal-rating-row">
+          <span class="modal-stars" id="modalStars"></span>
+          <span style="font-size:.75rem;color:var(--text-light)" id="modalRatingTxt"></span>
+        </div>
+        <div class="modal-price-block">
+          <div class="modal-old bn" id="modalOld"></div>
+          <div><span class="modal-new bn" id="modalNew"></span><span class="modal-disc" id="modalDisc"></span></div>
+        </div>
+        <div class="stock-row"><i class="fa-solid fa-circle-check"></i><span id="stockTxt"></span></div>
+        <div class="modal-desc bn" id="modalDesc"></div>
+        <div class="qty-row">
+          <span class="qty-lbl bn">পরিমাণ:</span>
+          <div class="qty-ctrl">
+            <button class="qbtn" onclick="changeQty(-1)">−</button>
+            <span style="font-weight:700;font-size:.9rem;min-width:22px;text-align:center" id="modalQty">1</span>
+            <button class="qbtn" onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+        <div class="modal-btns">
+          <button class="btn-primary bn" onclick="addToCartModal()"><i class="fa-solid fa-cart-plus"></i> কার্টে যোগ</button>
+          <button class="btn-buy-lg bn" onclick="buyNowModal()"><i class="fa-solid fa-bolt"></i> এখনই কিনুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+  <div class="cart-panel" onclick="event.stopPropagation()">
+    <div class="cart-hd">
+      <h3 class="bn"><i class="fa-solid fa-cart-shopping" style="color:var(--blue);margin-right:7px"></i>আপনার কার্ট</h3>
+      <button class="close-btn" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="empty-state"><i class="fa-solid fa-cart-shopping"></i><p class="bn">কার্ট খালি আছে</p></div>
+    </div>
+    <div class="cart-foot">
+      <div class="promo-row">
+        <input class="promo-inp" type="text" id="couponInput" placeholder="কুপন কোড লিখুন...">
+        <button class="promo-btn bn" onclick="applyCoupon()">প্রয়োগ</button>
+      </div>
+      <div class="cart-total-row">
+        <span class="lbl bn">মোট (ডেলিভারি সহ):</span>
+        <span class="amt bn" id="cartTotal">৳ ০</span>
+      </div>
+      <div class="cod-note"><i class="fa-solid fa-truck-fast" style="color:var(--blue)"></i><span class="bn">৳৫০০+ অর্ডারে ফ্রি ডেলিভারি! ক্যাশ অন ডেলিভারি পাওয়া যাচ্ছে।</span></div>
+      <button class="checkout-btn bn" onclick="openCheckout()"><i class="fa-solid fa-credit-card"></i> চেকআউট করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="overlay" id="checkoutModal" onclick="if(event.target===this)closeModal('checkoutModal')">
+  <div class="modal-box" style="width:90vw;max-width:500px;max-height:92vh;overflow-y:auto">
+    <div class="modal-hd">
+      <h3 class="bn"><i class="fa-solid fa-receipt" style="color:var(--blue);margin-right:7px"></i>অর্ডার দিন</h3>
+      <button class="close-btn" onclick="closeModal('checkoutModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div style="padding:18px">
+      <div id="checkoutSummary" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)"></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px;font-weight:700">
+        <span class="bn">মোট মূল্য:</span><span class="bn" id="checkoutTotal" style="color:var(--blue)">৳০</span>
+      </div>
+      <div class="form-group"><label class="bn">পূর্ণ নাম *</label><input class="form-inp" type="text" id="cName" placeholder="আপনার পূর্ণ নাম"></div>
+      <div class="form-group"><label class="bn">মোবাইল নম্বর *</label><input class="form-inp" type="tel" id="cPhone" placeholder="01XXXXXXXXX"></div>
+      <div class="form-group"><label class="bn">পূর্ণ ঠিকানা *</label><input class="form-inp" type="text" id="cAddress" placeholder="বাড়ি/রোড/এলাকা"></div>
+      <div class="form-group">
+        <label class="bn">জেলা *</label>
+        <select class="form-sel" id="cDistrict">
+          <option value="">জেলা বেছে নিন</option>
+          <option>ঢাকা</option><option>চট্টগ্রাম</option><option>রাজশাহী</option><option>খুলনা</option>
+          <option>বরিশাল</option><option>সিলেট</option><option>ময়মনসিংহ</option><option>রংপুর</option>
+          <option>কুমিল্লা</option><option>গাজীপুর</option><option>নারায়ণগঞ্জ</option><option>অন্যান্য</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="bn">ইমেইল (ঐচ্ছিক)</label><input class="form-inp" type="email" id="cEmail" placeholder="you@example.com"></div>
+      <button class="btn-primary bn" id="placeOrderBtn" onclick="placeOrder()" style="width:100%;justify-content:center;padding:13px;margin-top:4px">
+        <i class="fa-solid fa-check"></i> অর্ডার নিশ্চিত করুন
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TRACK MODAL -->
+<div class="overlay" id="trackModal" onclick="if(event.target===this)closeModal('trackModal')">
+  <div class="modal-box" style="width:90vw;max-width:500px">
+    <div class="track-hd-bar">
+      <div>
+        <h3 class="bn">অর্ডার ট্র্যাক করুন</h3>
+        <p class="bn">আপনার অর্ডার নম্বর দিয়ে ট্র্যাক করুন</p>
+      </div>
+      <button class="close-btn" onclick="closeModal('trackModal')" style="background:rgba(255,255,255,.2);border-color:transparent;color:white"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="track-body">
+      <div class="track-inp-row">
+        <input class="track-inp" type="text" id="trackInput" placeholder="GM-2026-XXXXX">
+        <button class="track-go bn" onclick="trackOrder()"><i class="fa-solid fa-magnifying-glass"></i> খুঁজুন</button>
+      </div>
+      <div id="trackResult"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authModal" onclick="if(event.target===this)closeModal('authModal')">
+  <div class="modal-box" style="width:90vw;max-width:400px">
+    <div class="modal-hd">
+      <h3 class="bn">লগইন / রেজিস্ট্রেশন</h3>
+      <button class="close-btn" onclick="closeModal('authModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="auth-body">
+      <button class="google-btn" onclick="signInWithGoogle()">
+        <img src="https://www.google.com/favicon.ico" alt="Google"> Google দিয়ে লগইন
+      </button>
+      <div class="auth-divider"><span class="bn">অথবা ইমেইল দিয়ে</span></div>
+      <div class="form-group"><label class="bn">ইমেইল</label><input class="form-inp" type="email" id="emailInput" placeholder="you@example.com"></div>
+      <div class="form-group"><label class="bn">পাসওয়ার্ড</label><input class="form-inp" type="password" id="passwordInput" placeholder="••••••••"></div>
+      <div style="display:flex;gap:7px;margin-top:4px">
+        <button class="btn-primary bn" onclick="signInWithEmail()" style="flex:1;justify-content:center"><i class="fa-solid fa-right-to-bracket"></i> লগইন</button>
+        <button class="btn-outline bn" onclick="signUpWithEmail()" style="flex:1;justify-content:center"><i class="fa-solid fa-user-plus"></i> রেজিস্ট্রেশন</button>
+      </div>
+      <p class="auth-note bn">Google লগইন করলে দ্রুত ও নিরাপদ। আপনার তথ্য সুরক্ষিত থাকবে।</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN OVERLAY (index পেজের lightweight admin) -->
+<div class="overlay" id="adminOverlay" style="align-items:stretch;justify-content:flex-end" onclick="if(event.target===this)closeAdmin()">
+  <div class="admin-panel" onclick="event.stopPropagation()">
+    <div class="admin-sidebar">
+      <div class="admin-logo"><i class="fa-solid fa-store"></i><span>অ্যাডমিন</span></div>
+      <button class="amenu active" onclick="showSec('dashboard',this)"><i class="fa-solid fa-chart-pie"></i><span class="bn">ড্যাশবোর্ড</span></button>
+      <button class="amenu" onclick="showSec('products',this)"><i class="fa-solid fa-box-open"></i><span class="bn">পণ্য</span></button>
+      <button class="amenu" onclick="showSec('orders',this)"><i class="fa-solid fa-clipboard-list"></i><span class="bn">অর্ডার</span></button>
+      <button class="amenu" onclick="showSec('customers',this)"><i class="fa-solid fa-users"></i><span class="bn">কাস্টমার</span></button>
+      <button class="amenu" onclick="showSec('inventory',this)"><i class="fa-solid fa-warehouse"></i><span class="bn">ইনভেন্টরি</span></button>
+      <button class="amenu" onclick="showSec('discounts',this)"><i class="fa-solid fa-tag"></i><span class="bn">কুপন</span></button>
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)">
+        <a href="admin.html" target="_blank" style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:8px;background:rgba(0,122,255,.2);color:#60A5FA;text-decoration:none;font-family:'Hind Siliguri',sans-serif;font-size:.75rem;font-weight:600"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Full Admin Panel</span></a>
+      </div>
+    </div>
+    <div class="admin-content">
+      <div class="admin-topbar">
+        <h2 class="bn" id="adminTitle">ড্যাশবোর্ড</h2>
+        <button class="close-btn" onclick="closeAdmin()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <!-- Dashboard Section -->
+      <div class="asec visible" id="sec-dashboard">
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-lbl bn">মোট আয়</div><div class="kpi-val" id="kpi-revenue">—</div><div class="kpi-ch up" id="kpi-revenue-sub"></div></div>
+          <div class="kpi"><div class="kpi-lbl bn">মোট অর্ডার</div><div class="kpi-val" id="kpi-orders">—</div><div class="kpi-ch" id="kpi-orders-sub"></div></div>
+          <div class="kpi"><div class="kpi-lbl bn">পণ্য</div><div class="kpi-val" id="kpi-products">—</div><div class="kpi-ch" id="kpi-products-sub"></div></div>
+          <div class="kpi"><div class="kpi-lbl bn">কাস্টমার</div><div class="kpi-val" id="kpi-customers">—</div><div class="kpi-ch" id="kpi-customers-sub"></div></div>
+        </div>
+      </div>
+      <!-- Products Section -->
+      <div class="asec" id="sec-products">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 class="bn" style="font-size:.88rem">পণ্য তালিকা</h3>
+          <button class="abtn bn" onclick="toggleAddForm()"><i class="fa-solid fa-plus"></i> নতুন পণ্য</button>
+        </div>
+        <div class="add-form" id="addForm" style="display:none">
+          <div class="fgrid">
+            <div><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">পণ্যের নাম *</label><input class="form-inp" id="fpName" placeholder="পণ্যের নাম"></div>
+            <div><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">ব্র্যান্ড</label><input class="form-inp" id="fpBrand" placeholder="ব্র্যান্ড/লেখক"></div>
+            <div><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">ক্যাটাগরি</label>
+              <select class="form-sel" id="fpCat" style="width:100%"><option value="বই">বই</option><option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option><option value="ফ্যাশন">ফ্যাশন</option><option value="হোম">হোম</option><option value="বিউটি">বিউটি</option></select></div>
+            <div><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">মূল্য *</label><input class="form-inp" type="number" id="fpPrice" placeholder="৳"></div>
+            <div><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">পুরনো মূল্য</label><input class="form-inp" type="number" id="fpOld" placeholder="৳ (ঐচ্ছিক)"></div>
+            <div><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">স্টক</label><input class="form-inp" type="number" id="fpStock" placeholder="পরিমাণ"></div>
+          </div>
+          <div style="margin-bottom:12px"><label class="bn" style="font-size:.68rem;font-weight:700;display:block;margin-bottom:4px">বিবরণ</label><input class="form-inp" id="fpDesc" placeholder="পণ্যের বিবরণ" style="width:100%"></div>
+          <div style="display:flex;gap:7px">
+            <button class="abtn bn" onclick="addProduct()"><i class="fa-solid fa-save"></i> সেভ করুন</button>
+            <button class="abtn outline bn" onclick="toggleAddForm()">বাতিল</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto"><table class="atable"><thead><tr><th class="bn">পণ্য</th><th class="bn">ক্যাটাগরি</th><th class="bn">মূল্য</th><th class="bn">স্টক</th><th class="bn">স্ট্যাটাস</th><th class="bn">অ্যাকশন</th></tr></thead><tbody id="adminProductBody"><tr><td colspan="6" style="text-align:center;padding:20px"><i class="fa-solid fa-spinner fa-spin"></i></td></tr></tbody></table></div>
+      </div>
+      <!-- Orders Section -->
+      <div class="asec" id="sec-orders">
+        <div style="overflow-x:auto"><table class="atable"><thead><tr><th>অর্ডার</th><th>কাস্টমার</th><th>ফোন</th><th>জেলা</th><th>মোট</th><th>স্ট্যাটাস</th><th>তারিখ</th><th>আপডেট</th></tr></thead><tbody id="adminOrderBody"></tbody></table></div>
+      </div>
+      <!-- Customers Section -->
+      <div class="asec" id="sec-customers">
+        <table class="atable"><thead><tr><th>ইমেইল</th><th>নাম</th><th>অর্ডার</th></tr></thead><tbody id="adminCustomerBody"></tbody></table>
+      </div>
+      <!-- Inventory Section -->
+      <div class="asec" id="sec-inventory">
+        <table class="atable"><thead><tr><th>পণ্য</th><th>ক্যাটাগরি</th><th>স্টক</th><th>স্ট্যাটাস</th><th>আপডেট</th></tr></thead><tbody id="adminInventoryBody"></tbody></table>
+      </div>
+      <!-- Discounts Section -->
+      <div class="asec" id="sec-discounts">
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+          <h3 class="bn">কুপন তালিকা</h3>
+          <button class="abtn bn" onclick="addCouponPrompt()"><i class="fa-solid fa-plus"></i> নতুন কুপন</button>
+        </div>
+        <div id="couponList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-top">
+    <div class="foot-brand">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px"><div style="width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:.9rem"><i class="fa-solid fa-store"></i></div><span style="font-family:'Hind Siliguri',sans-serif;font-size:.95rem;font-weight:700;color:white">গ্যালাক্সি মার্ট BD</span></div>
+      <p class="flabel bn">বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা পণ্য, সেরা দামে। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।</p>
+      <div class="fsocials">
+        <a href="https://facebook.com/bookgalaxybd" class="fs"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="https://instagram.com/bookgalaxybd" class="fs"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://tiktok.com/@bookgalaxybd" class="fs"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#" class="fs"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" class="fs"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="foot-col"><h4 class="bn">শপিং</h4><a href="#" class="bn">সব পণ্য</a><a href="#" class="bn">নতুন পণ্য</a><a href="#" class="bn">অফার</a><a href="#" class="bn">বেস্টসেলার</a></div>
+    <div class="foot-col"><h4 class="bn">সহায়তা</h4><a href="#" class="bn" onclick="openTrack()">অর্ডার ট্র্যাক</a><a href="#" class="bn">রিটার্ন পলিসি</a><a href="#" class="bn">যোগাযোগ</a><a href="#" class="bn">FAQ</a></div>
+    <div class="foot-col"><h4 class="bn">আমাদের সম্পর্কে</h4><a href="#" class="bn">আমাদের গল্প</a><a href="#" class="bn">গোপনীয়তা নীতি</a><a href="#" class="bn">শর্তাবলী</a></div>
+  </div>
+  <div class="foot-bottom">
+    <p class="bn">© ২০২৬ গ্যালাক্সি মার্ট BD · সর্বস্বত্ব সংরক্ষিত</p>
+    <div class="pay-methods"><span class="pm">COD</span><span class="pm">bKash</span><span class="pm">Nagad</span><span class="pm">Rocket</span></div>
+  </div>
+</footer>
+
+<!-- JS ফাইলগুলো body শেষে লোড হয় (defer দিয়ে head এও আছে, এখানে দরকার নেই) -->
+</body>
+</html>
